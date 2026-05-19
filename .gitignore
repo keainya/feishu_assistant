@@ -1,0 +1,19 @@
+# Binary output
+/feishu_assistant
+/feishu_assistant.exe
+
+# Config (contains sensitive tokens)
+config.toml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Go
+/vendor/
