@@ -51,27 +51,27 @@ func (b *Bot) Run() error {
 		// ws.WithDomain("https://open.larksuite.com"), // 国际版用此域名
 	)
 
-	// 4. 监听终止信号，优雅退出
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	go func() {
-		quit := make(chan os.Signal, 1)
-		signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
-		<-quit
-		fmt.Println("\n[Bot] 收到退出信号，正在关闭...")
-		cancel()
-	}()
-
 	fmt.Println("[Bot] 飞书助手启动中...")
 	fmt.Printf("[Bot] App ID: %s\n", appID)
-	fmt.Println("[Bot] 正在建立 WebSocket 长连接到飞书服务器...")
 
-	// 5. 启动 WebSocket 连接（阻塞）
-	if err := wsClient.Start(ctx); err != nil {
-		return fmt.Errorf("websocket 连接失败: %w", err)
+	// 4. WebSocket 连接放到 goroutine，用 channel 接收错误
+	errCh := make(chan error, 1)
+	go func() {
+		errCh <- wsClient.Start(context.Background())
+	}()
+
+	// 5. 等待退出信号或连接错误
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+
+	select {
+	case sig := <-quit:
+		fmt.Printf("\n[Bot] 收到退出信号 (%v)，已安全退出\n", sig)
+		return nil
+	case err := <-errCh:
+		if err != nil {
+			return fmt.Errorf("websocket 连接失败: %w", err)
+		}
+		return nil
 	}
-
-	fmt.Println("[Bot] 已安全退出")
-	return nil
 }
