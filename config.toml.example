@@ -1,5 +1,9 @@
-# 飞书助手 - 配置示例
+# 飞书助手 - 配置示例 (WebSocket 长连接模式)
 # 复制此文件为 config.toml 并填入真实值
+#
+# 说明：
+# - WebSocket 模式无需公网服务器，也无需配置 Verification Token
+# - 只需 App ID + App Secret，程序启动后自动连接飞书服务器
 
 [feishu]
 # 飞书应用 App ID (从飞书开放平台获取)
@@ -7,16 +11,3 @@ app_id = "cli_xxxxxxxxxxxxx"
 
 # 飞书应用 App Secret
 app_secret = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-
-# 事件订阅 Verification Token
-verification_token = "xxxxxxxxxxxxxxxxxxxxxx"
-
-# 事件订阅 Encrypt Key (可选，若不启用加密可留空)
-encrypt_key = ""
-
-[server]
-# HTTP 服务监听地址
-host = "0.0.0.0"
-
-# HTTP 服务监听端口
-port = 8080

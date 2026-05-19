@@ -37,7 +37,6 @@ func ParseMessageEvent(e *larkim.P2MessageReceiveV1) *MessageEvent {
 	msg.MsgType = ptrStr(m.MessageType)
 	msg.CreateTime = ptrStr(m.CreateTime)
 
-	// Sender 在 P2MessageReceiveV1Data 层，不在 EventMessage 内
 	if s != nil && s.SenderId != nil {
 		msg.UserID = ptrStr(s.SenderId.OpenId)
 	}
@@ -49,21 +48,21 @@ func ParseMessageEvent(e *larkim.P2MessageReceiveV1) *MessageEvent {
 	return msg
 }
 
-// CreateDispatcher 创建事件分发器并注册回调
-// handler 签名需匹配 func(ctx, *larkim.P2MessageReceiveV1) error
-func CreateDispatcher(
-	verificationToken, encryptKey string,
-	handler func(ctx context.Context, event *larkim.P2MessageReceiveV1) error,
-) *dispatcher.EventDispatcher {
-	eventDispatcher := dispatcher.NewEventDispatcher(verificationToken, encryptKey)
-
-	// 注册接收消息 v1 事件
-	eventDispatcher.OnP2MessageReceiveV1(handler)
-
-	return eventDispatcher
+// NewDispatcher 创建事件分发器
+// WebSocket 模式下不需要 verificationToken/encryptKey，传空字符串即可
+func NewDispatcher() *dispatcher.EventDispatcher {
+	return dispatcher.NewEventDispatcher("", "")
 }
 
-// Debug 打印事件 DEBUG 信息（辅助排查）
+// RegisterMessageHandler 注册消息接收事件处理器
+func RegisterMessageHandler(
+	d *dispatcher.EventDispatcher,
+	handler func(ctx context.Context, event *larkim.P2MessageReceiveV1) error,
+) {
+	d.OnP2MessageReceiveV1(handler)
+}
+
+// Debug 打印事件 DEBUG 信息
 func Debug(v interface{}) {
 	b, _ := json.MarshalIndent(v, "", "  ")
 	fmt.Println("[Event DEBUG]:", string(b))

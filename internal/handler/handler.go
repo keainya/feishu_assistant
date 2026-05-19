@@ -34,13 +34,22 @@ func (h *MessageHandler) Handle(ctx context.Context, event *larkim.P2MessageRece
 	// 解析消息文本内容
 	text := extractText(msg.Content, msg.MsgType)
 
+	fmt.Printf("[Handler] 解析到文本: %q\n", text)
+
 	// 这里实现你的业务逻辑
 	reply := processMessage(text)
 	if reply == "" {
-		return nil // 无需回复
+		fmt.Println("[Handler] 无需回复，跳过")
+		return nil
 	}
 
-	return h.client.ReplyText(ctx, msg.MessageID, reply)
+	fmt.Printf("[Handler] 准备回复: %q\n", reply)
+	if err := h.client.ReplyText(ctx, msg.MessageID, reply); err != nil {
+		fmt.Printf("[Handler] !!! 回复失败: %v\n", err)
+		return err
+	}
+	fmt.Println("[Handler] 回复成功")
+	return nil
 }
 
 // extractText 从消息内容中提取文本

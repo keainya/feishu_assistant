@@ -10,21 +10,12 @@ import (
 // Config 全局配置
 type Config struct {
 	Feishu FeishuConfig `toml:"feishu"`
-	Server ServerConfig `toml:"server"`
 }
 
-// FeishuConfig 飞书应用配置
+// FeishuConfig 飞书应用配置（WebSocket 长连接模式）
 type FeishuConfig struct {
-	AppID             string `toml:"app_id"`
-	AppSecret         string `toml:"app_secret"`
-	VerificationToken string `toml:"verification_token"`
-	EncryptKey        string `toml:"encrypt_key"`
-}
-
-// ServerConfig HTTP 服务配置
-type ServerConfig struct {
-	Host string `toml:"host"`
-	Port int    `toml:"port"`
+	AppID     string `toml:"app_id"`
+	AppSecret string `toml:"app_secret"`
 }
 
 // Load 从文件加载配置
@@ -45,14 +36,6 @@ func Load(path string) (*Config, error) {
 	}
 	if cfg.Feishu.AppSecret == "" {
 		return nil, fmt.Errorf("feishu.app_secret is required")
-	}
-
-	// 默认值
-	if cfg.Server.Host == "" {
-		cfg.Server.Host = "0.0.0.0"
-	}
-	if cfg.Server.Port == 0 {
-		cfg.Server.Port = 8080
 	}
 
 	return &cfg, nil
